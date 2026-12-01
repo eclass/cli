@@ -8,9 +8,8 @@ propio del CLI.
 
 - CLI que crea proyectos nuevos a partir de una plantilla: `npx @eclass/cli start <nombre> [plantilla]`.
 - **No** se despliega en la plataforma de aplicaciones: se ejecuta en la máquina de quien lo usa.
-- Estado (23-10-2026): publicado en npm como `@eclass/cli@0.1.4`; plantilla `nodejs` funcionando.
-  Plantilla `python` agregada en el código (repo `eclass/apps/template_python`), **pendiente de
-  publicar** una versión nueva del CLI y de subir ese repo a GitLab. `php` anunciada sin repo.
+- Estado (23-10-2026): publicado en npm como `@eclass/cli@0.2.1` (1-12-2026); plantillas `nodejs` y
+  `python` en el código. `php` anunciada sin repo.
 
 ## Stack y reglas propias
 
@@ -45,9 +44,14 @@ propio del CLI.
 
 ## Publicar una versión
 
-- Subir `version` en `package.json` (`npm version patch|minor`), luego `npm publish` con una cuenta
-  de la organización `eclass` de npm (exige 2FA o token granular con bypass 2FA). El registro tarda
-  unos minutos en mostrar la versión nueva.
+- Se publica solo, con **Trusted Publishing** (OIDC, sin tokens): `npm version patch|minor` y
+  `git push --follow-tags`. El workflow `.github/workflows/publish.yml` corre al subir un tag `v*`
+  (typecheck, tests y `npm publish`). El Trusted Publisher está configurado en npmjs.com para
+  `eclass/cli` + `publish.yml`. Si se cambia el nombre del workflow, hay que cambiarlo también allá.
+- Una versión ya publicada no se puede repetir: subir un tag cuya versión existe hace fallar el job.
+- Publicación manual (solo si el workflow no sirve): `npm publish` exige 2FA de app o un token
+  granular con bypass 2FA, de expiración corta y revocado después. El código por correo no sirve.
+- El registro tarda unos minutos en mostrar la versión nueva.
 
 ## Verificación antes de publicar una versión
 
@@ -60,9 +64,6 @@ propio del CLI.
 ## Pendientes
 
 - Plantilla `php`: crear su repo y completar `src/templates.js`.
-- Publicar la versión con la plantilla `python` (`npm version minor` → `0.2.0` y `npm publish`)
-  después de que el usuario suba `template_python` a `eclass/apps/template_python` en GitLab. Si
-  el repo queda en otra ruta, corregir `repo` en `src/templates.js`.
 
 ## Decisiones del usuario
 
@@ -84,3 +85,5 @@ propio del CLI.
 - 23-10-2026: se agrega la plantilla `python` (`template_python`, Python 3.12 + FastAPI), paralela
   a `template_nodejs`. Uso: `npx @eclass/cli start <nombre> python`; `nodejs` sigue siendo la
   plantilla por defecto.
+- 1-12-2026: se publicó `0.2.0` (con plantilla `python`) a mano con un token granular, y `0.2.1`
+  por el workflow de GitHub Actions con Trusted Publishing; el token se revocó.
